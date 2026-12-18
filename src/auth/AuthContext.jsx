@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { auth } from "../api";
 import { setUnauthorizedHandler, tokenStore } from "../api/client";
 
@@ -15,7 +15,8 @@ export function AuthProvider({ children }) {
     if (tokenStore.get()) auth.me().then(setUser).catch(clear).finally(() => setBooting(false));
   }, [clear]);
 
-  const login = async (username, password) => { const r = await auth.login(username, password); tokenStore.set(r.access_token); setUser(r.user); };
-  const logout = async () => { try { await auth.logout(); } catch { /* token may already be invalid */ } clear(); };
-  return <Ctx.Provider value={{ user, booting, login, logout }}>{children}</Ctx.Provider>;
+  const login = useCallback(async (username, password) => { const r = await auth.login(username, password); tokenStore.set(r.access_token); setUser(r.user); }, []);
+  const logout = useCallback(async () => { try { await auth.logout(); } catch { /* token may already be invalid */ } clear(); }, [clear]);
+  const value = useMemo(() => ({ user, booting, login, logout }), [user, booting, login, logout]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

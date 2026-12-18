@@ -4,11 +4,17 @@ let token = null;
 export const tokenStore = { get: () => token, set: (t) => { token = t; }, clear: () => { token = null; } };
 
 export const http = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || "https://invite.komki.co.tz/api/v1",
+  baseURL: import.meta.env.VITE_API_BASE_URL ,
   headers: { Accept: "application/json" },
 });
 
-http.interceptors.request.use((c) => { const t = tokenStore.get(); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+http.interceptors.request.use((c) => {
+  const t = tokenStore.get();
+  if (t) {
+    c.headers.Authorization = `Bearer ${t}`;
+  }
+  return c;
+});
 
 let onUnauthorized = () => {};
 export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn; };

@@ -7,9 +7,13 @@ export const Card = ({ title, action, children, className = "" }) => (
     <div className="min-w-0 p-4 sm:p-5">{children}</div>
   </section>
 );
-export const Btn = ({ kind = "primary", className = "", ...p }) => (
-  <button {...p} className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40 ${kind === "primary" ? "bg-gradient-to-r from-teal-700 to-emerald-600 text-white hover:from-teal-800 hover:to-emerald-700" : kind === "danger" ? "text-red-700 hover:bg-red-50" : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"} ${className}`} />
-);
+export const Btn = ({ kind = "primary", className = "", ...p }) => {
+  let kindClass = "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50";
+  if (kind === "primary") kindClass = "bg-gradient-to-r from-teal-700 to-emerald-600 text-white hover:from-teal-800 hover:to-emerald-700";
+  else if (kind === "danger") kindClass = "text-red-700 hover:bg-red-50";
+
+  return <button {...p} className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40 ${kindClass} ${className}`} />;
+};
 export const Badge = ({ tone = "slate", children }) => {
   const t = { slate: "bg-slate-100 text-slate-700", red: "bg-red-50 text-red-700", green: "bg-emerald-50 text-emerald-700", amber: "bg-amber-50 text-amber-800" }[tone];
   return <span className={`rounded px-2 py-0.5 text-xs font-medium ${t}`}>{children}</span>;

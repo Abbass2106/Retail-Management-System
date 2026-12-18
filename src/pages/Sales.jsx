@@ -18,7 +18,15 @@ export default function Sales() {
 
   const list = products.filter((p) => (p.name + p.category).toLowerCase().includes(q.toLowerCase()));
   const stockOf = (id) => products.find((p) => p.id === id)?.qty ?? 0;
-  const add = (p) => setCart((c) => { const e = c.find((i) => i.id === p.id); if (e) return e.qty < p.qty ? c.map((i) => (i.id === p.id ? { ...i, qty: i.qty + 1 } : i)) : c; return p.qty > 0 ? [...c, { id: p.id, name: p.name, price: p.price, qty: 1, discount: 0 }] : c; });
+  const add = (p) => setCart((c) => {
+    const existing = c.find((i) => i.id === p.id);
+    if (existing) {
+      if (existing.qty >= p.qty) return c;
+      return c.map((i) => (i.id === p.id ? { ...i, qty: i.qty + 1 } : i));
+    }
+    if (p.qty <= 0) return c;
+    return [...c, { id: p.id, name: p.name, price: p.price, qty: 1, discount: 0 }];
+  });
   const chg = (id, d) => setCart((c) => c.map((i) => (i.id === id ? { ...i, qty: Math.max(1, Math.min(stockOf(id), i.qty + d)) } : i)));
   const unitDisc = (i) => Math.min(i.price, Math.max(0, Number(i.discount) || 0));
 
@@ -36,6 +44,27 @@ export default function Sales() {
       prod.reload(); mine.reload(); // refresh stock and history from the server
     } catch (e) { setError(apiError(e)); prod.reload(); } finally { setBusy(false); }
   };
+
+  let recentTransactions;
+  if (mine.loading && !mine.data) {
+    recentTransactions = <Spinner />;
+  } else if (!mine.data?.length) {
+    recentTransactions = <p className="text-sm text-slate-600">No transactions recorded by you yet.</p>;
+  } else {
+    recentTransactions = (
+      <Table head={<><Th>Receipt</Th><Th>Date &amp; time</Th><Th>Payment</Th><Th>Status</Th><Th right>Total</Th></>}>
+        {mine.data.map((s) => (
+          <tr key={s.id}>
+            <Td className="font-medium text-slate-900">{s.receipt_no}</Td>
+            <Td>{fmtTime(s.created_at)}</Td>
+            <Td>{s.payment_method}</Td>
+            <Td><Badge tone={s.status === "Completed" ? "green" : "red"}>{s.status}</Badge></Td>
+            <Td right className="font-medium">{fmt(s.total)}</Td>
+          </tr>
+        ))}
+      </Table>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -80,10 +109,7 @@ export default function Sales() {
         </Card>
       </div>
       <Card title="My recent transactions">
-        {mine.loading && !mine.data ? <Spinner /> : !mine.data?.length ? <p className="text-sm text-slate-600">No transactions recorded by you yet.</p> : (
-          <Table head={<><Th>Receipt</Th><Th>Date &amp; time</Th><Th>Payment</Th><Th>Status</Th><Th right>Total</Th></>}>
-            {mine.data.map((s) => (<tr key={s.id}><Td className="font-medium text-slate-900">{s.receipt_no}</Td><Td>{fmtTime(s.created_at)}</Td><Td>{s.payment_method}</Td><Td><Badge tone={s.status === "Completed" ? "green" : "red"}>{s.status}</Badge></Td><Td right className="font-medium">{fmt(s.total)}</Td></tr>))}
-          </Table>)}
+        {recentTransactions}
       </Card>
       {receipt && <Receipt sale={receipt} onClose={() => setReceipt(null)} />}
     </div>

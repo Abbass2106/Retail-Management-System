@@ -1,7 +1,7 @@
 import axios from "axios";
 
-const KEY = "rms_token";
-export const tokenStore = { get: () => localStorage.getItem(KEY), set: (t) => localStorage.setItem(KEY, t), clear: () => localStorage.removeItem(KEY) };
+let token = null;
+export const tokenStore = { get: () => token, set: (t) => { token = t; }, clear: () => { token = null; } };
 
 export const http = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || "https://invite.komki.co.tz/api/v1",

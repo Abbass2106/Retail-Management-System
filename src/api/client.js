@@ -4,7 +4,7 @@ let token = null;
 export const tokenStore = { get: () => token, set: (t) => { token = t; }, clear: () => { token = null; } };
 
 export const http = axios.create({
-  baseURL: VITE_API_BASE_URL || import.meta.env.VITE_API_BASE_URL,
+  baseURL: import.meta.env.VITE_API_BASE_URL,
   headers: { Accept: "application/json" },
 });
 

@@ -11,6 +11,7 @@ import Products from "./pages/Products";
 import Inventory from "./pages/Inventory";
 import Reports from "./pages/Reports";
 import Users from "./pages/Users";
+import SalesHistory from "./pages/SalesHistory";
 
 function Shell() {
   const { user, booting, logout } = useAuth();
@@ -40,6 +41,7 @@ function Shell() {
           {current.id === "inventory" && <Inventory key="i" />}
           {current.id === "reports" && <Reports key="r" />}
           {current.id === "users" && <Users key="u" me={user} />}
+          {current.id === "history" && <SalesHistory key="h" />}
         </main>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { LayoutDashboard, ShoppingCart, Package, Boxes, BarChart3, Users } from "lucide-react";
+import { LayoutDashboard, ShoppingCart, Package, Boxes, BarChart3, History, Users } from "lucide-react";
 
 export const PAY = ["M-Pesa", "Mixx by Yas", "HaloPesa", "Airtel Money", "Cash"];
 export const SUPPLIERS = ["Azam Distributors", "Bakhresa Foods", "Coca-Cola Kwanza", "Local Wholesalers"];
@@ -15,4 +15,5 @@ export const NAV = [
   { id: "inventory", label: "Inventory", icon: Boxes, roles: ["Administrator", "Manager"] },
   { id: "reports", label: "Reports", icon: BarChart3, roles: ["Administrator", "Manager"] },
   { id: "users", label: "Users", icon: Users, roles: ["Administrator"] },
+  { id: "history", label: "Sales history", icon: History, roles: ["Administrator", "Manager", "Cashier"] },
 ];

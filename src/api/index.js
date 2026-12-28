@@ -35,6 +35,8 @@ export const sales = {
       payment: { method, ...(method !== "Cash" && reference ? { reference } : {}) },
     }).then(d),
   mine: (limit = 10) => http.get("/sales/mine", { params: { limit } }).then((r) => r.data.data),
+  list: (params) => http.get("/sales", { params }).then(d),
+  get: (id) => http.get(`/sales/${id}`).then(d),
 };
 
 export const dashboard = { get: (params) => http.get("/dashboard", { params }).then(d) };

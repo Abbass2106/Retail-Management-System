@@ -2,4 +2,30 @@
 @theme { --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif; --font-display: "Syne", "Manrope", sans-serif; }
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
 button, select, input { min-height: 40px; }
+select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364758b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
+}
+html, body, #root { min-width: 0; min-height: 100%; }
+body { overflow: hidden; }
+.table-scroll { -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; }
+.table-scroll table { border-collapse: separate; border-spacing: 0; }
+.table-scroll th, .table-scroll td { white-space: nowrap; }
+
+@media (max-width: 640px) {
+  button, select, input { min-height: 44px; }
+  body { font-size: 15px; }
+  main { padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+  header { padding-left: max(0.5rem, env(safe-area-inset-left)); padding-right: max(0.5rem, env(safe-area-inset-right)); }
+  .table-scroll { margin-inline: -0.25rem; max-width: calc(100% + 0.5rem); }
+  .table-scroll th, .table-scroll td { padding-left: 0.75rem; padding-right: 0.75rem; }
+  form label { width: 100%; }
+  input[type="date"] { width: 100%; }
+  .w-32 { max-width: 8rem; }
+}
+
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

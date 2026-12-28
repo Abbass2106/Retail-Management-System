@@ -8,7 +8,7 @@ export default function Receipt({ sale, onClose }) {
     <Modal title="Receipt" onClose={onClose}>
       <div className="text-center"><Store className="mx-auto text-teal-700" /><p className="mt-1 font-semibold">Retail Management System</p><p className="text-xs text-slate-600">{sale.receipt_no} · {fmtTime(sale.created_at)}</p></div>
       <ul className="my-4 divide-y divide-dashed divide-slate-200 border-y border-dashed border-slate-300">{sale.items.map((i) => (
-        <li key={i.product_id} className="flex justify-between py-2 text-sm"><span>{i.quantity} × {i.product_name}<span className="block text-xs text-slate-600">{fmt(i.unit_price - i.discount_per_unit)} each{i.discount_per_unit > 0 && ` (${fmt(i.discount_per_unit)} discount)`}</span></span><span>{fmt(i.line_total)}</span></li>
+        <li key={i.product_id} className="flex min-w-0 justify-between gap-3 py-2 text-sm"><span className="min-w-0 break-words">{i.quantity} × {i.product_name}<span className="block text-xs text-slate-600">{fmt(i.unit_price - i.discount_per_unit)} each{i.discount_per_unit > 0 && ` (${fmt(i.discount_per_unit)} discount)`}</span></span><span className="shrink-0">{fmt(i.line_total)}</span></li>
       ))}</ul>
       {(sale.item_discount + sale.sale_discount) > 0 && <>
         <div className="mb-1 flex justify-between text-sm text-slate-600"><span>Subtotal</span><span>{fmt(sale.subtotal)}</span></div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AlertTriangle } from "lucide-react";
-import { Card, Btn, Field, inp, Table, Th, Td, Stat } from "../components/ui";
+import { Card, Btn, Field, inp, Table, Th, Td, Stat, PageControls } from "../components/ui";
 import { Async } from "../components/feedback";
 import { useAsync } from "../hooks/useAsync";
 import { dashboard, inventory } from "../api";
@@ -11,13 +11,19 @@ const lastDays = (n) => ({ from: dayStr(n - 1), to: dayStr(0) });
 
 export default function Dashboard() {
   const [range, setRange] = useState(() => lastDays(1));
+  const [latestPage, setLatestPage] = useState(1);
   const { from, to } = range;
   const q = useAsync(
     () => Promise.all([dashboard.get({ from, to }), inventory.lowStock()]),
     [from, to]
   );
   // ignore a cleared date field so both ends are always set
-  const pick = (key) => (e) => e.target.value && setRange({ ...range, [key]: e.target.value });
+  const pick = (key) => (e) => {
+    if (e.target.value) {
+      setRange({ ...range, [key]: e.target.value });
+      setLatestPage(1);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -25,7 +31,7 @@ export default function Dashboard() {
         {PRESETS.map(([label, n]) => {
           const active = from === dayStr(n - 1) && to === dayStr(0);
           return (
-            <Btn key={label} kind={active ? "primary" : "secondary"} aria-pressed={active} onClick={() => setRange(lastDays(n))}>
+            <Btn key={label} kind={active ? "primary" : "secondary"} aria-pressed={active} onClick={() => { setRange(lastDays(n)); setLatestPage(1); }}>
               {label}
             </Btn>
           );
@@ -49,9 +55,9 @@ export default function Dashboard() {
               <Card title="Low stock">
                 {low.length === 0 ? <p className="text-sm text-slate-600">All products are above their minimum level.</p> : (
                   <ul className="divide-y divide-slate-100">{low.map((p) => (
-                    <li key={p.product_id ?? p.id} className="flex items-center justify-between py-2.5 text-sm">
-                      <span className="flex items-center gap-2 text-slate-800"><AlertTriangle size={15} className="text-red-600" />{p.name}</span>
-                      <span className="text-slate-600">{p.quantity} left (min {p.min_stock_level})</span>
+                    <li key={p.product_id ?? p.id} className="flex flex-wrap items-center justify-between gap-1 py-2.5 text-sm">
+                      <span className="flex min-w-0 items-center gap-2 break-words text-slate-800"><AlertTriangle size={15} className="shrink-0 text-red-600" />{p.name}</span>
+                      <span className="ml-auto text-slate-600">{p.quantity} left (min {p.min_stock_level})</span>
                     </li>
                   ))}</ul>
                 )}
@@ -70,10 +76,11 @@ export default function Dashboard() {
 
             <Card title="Latest transactions">
               <Table head={<><Th>Receipt</Th><Th>Date</Th><Th>Payment</Th><Th>Cashier</Th><Th right>Total</Th></>}>
-                {d.latest_sales.map((s) => (
+                {d.latest_sales.slice((latestPage - 1) * 5, latestPage * 5).map((s) => (
                   <tr key={s.id}><Td>{s.receipt_no}</Td><Td>{fmtTime(s.created_at)}</Td><Td>{s.payment_method}</Td><Td>{s.cashier.name}</Td><Td right>{fmt(s.total)}</Td></tr>
                 ))}
               </Table>
+              <PageControls page={latestPage} pages={Math.ceil(d.latest_sales.length / 5)} onPageChange={setLatestPage} />
             </Card>
           </div>
         );

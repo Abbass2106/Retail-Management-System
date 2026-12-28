@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Search, Plus } from "lucide-react";
-import { Card, Btn, Badge, Field, inp, Modal, Table, Th, Td } from "../components/ui";
+import { Card, Btn, Badge, Field, inp, Modal, Table, Th, Td, PageControls } from "../components/ui";
 import { Async, ErrorNote } from "../components/feedback";
 import { useAsync } from "../hooks/useAsync";
 import { products as api } from "../api";
@@ -10,32 +10,35 @@ import { stockTone } from "../utils";
 
 export default function Products() {
   const list = useAsync(() => api.list(), []);
-  const [q, setQ] = useState(""); const [edit, setEdit] = useState(null); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [pageError, setPageError] = useState("");
+  const [q, setQ] = useState(""); const [page, setPage] = useState(1); const [edit, setEdit] = useState(null); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [pageError, setPageError] = useState("");
   const open = (p) => { setError(""); setEdit(p); };
 
   const save = async (e) => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); setBusy(true); setError("");
-    try { edit.id ? await api.update(edit.id, f) : await api.create(f); setEdit(null); list.reload(); }
+    try { edit.id ? await api.update(edit.id, f) : await api.create(f); setEdit(null); setPage(1); list.reload(); }
     catch (err) { setError(apiError(err)); } finally { setBusy(false); }
   };
   const deactivate = async (p) => {
     if (!window.confirm(`Deactivate ${p.name}? It will be hidden from sales but its history is kept.`)) return;
     setPageError("");
-    try { await api.deactivate(p.id); list.reload(); } catch (err) { setPageError(apiError(err)); }
+    try { await api.deactivate(p.id); setPage(1); list.reload(); } catch (err) { setPageError(apiError(err)); }
   };
 
   return (
     <Async s={list}>{(all) => {
       const cats = [...new Set(all.map((p) => p.category))];
       const shown = all.filter((p) => (p.name + p.category).toLowerCase().includes(q.toLowerCase()));
+      const pages = Math.ceil(shown.length / 5);
+      const visible = shown.slice((page - 1) * 5, page * 5);
       return (
         <Card title="Product list" action={<Btn onClick={() => open({ name: "", category: cats[0] || "", price: "", cost: "", qty: 0, min: 10 })}><Plus size={15} />Add product</Btn>}>
           <ErrorNote message={pageError} />
-          <div className="relative mb-4 max-w-sm"><Search size={16} className="absolute left-3 top-3 text-slate-500" /><input aria-label="Search products" className={inp + " pl-9"} placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+          <div className="relative mb-4 max-w-sm"><Search size={16} className="absolute left-3 top-3 text-slate-500" /><input aria-label="Search products" className={inp + " pl-9"} placeholder="Search products" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></div>
           <Table head={<><Th>Product</Th><Th>Category</Th><Th right>Selling price</Th><Th right>Cost price</Th><Th right>In stock</Th><Th right>Min</Th><Th /></>}>
-            {shown.map((p) => (<tr key={p.id}><Td className="font-medium text-slate-900">{p.name}</Td><Td>{p.category}</Td><Td right>{fmt(p.price)}</Td><Td right>{fmt(p.cost)}</Td><Td right><Badge tone={stockTone(p)}>{p.qty}</Badge></Td><Td right>{p.min}</Td>
+            {visible.map((p) => (<tr key={p.id}><Td className="font-medium text-slate-900">{p.name}</Td><Td>{p.category}</Td><Td right>{fmt(p.price)}</Td><Td right>{fmt(p.cost)}</Td><Td right><Badge tone={stockTone(p)}>{p.qty}</Badge></Td><Td right>{p.min}</Td>
               <Td right><Btn kind="secondary" onClick={() => open(p)}>Edit</Btn> <Btn kind="danger" onClick={() => deactivate(p)}>Deactivate</Btn></Td></tr>))}
           </Table>
+          <PageControls page={page} pages={pages} onPageChange={setPage} />
           {edit && (
             <Modal title={edit.id ? "Edit product" : "Add product"} onClose={() => setEdit(null)}>
               <form onSubmit={save} className="space-y-3">

@@ -16,24 +16,24 @@ import SalesHistory from "./pages/SalesHistory";
 function Shell() {
   const { user, booting, logout } = useAuth();
   const [page, setPage] = useState("");
-  if (booting) return <div className="flex min-h-screen items-center justify-center"><Spinner label="Restoring your session" /></div>;
+  if (booting) return <div className="flex min-h-[100dvh] items-center justify-center"><Spinner label="Restoring your session" /></div>;
   if (!user) return <Login />;
 
   const nav = NAV.filter((n) => n.roles.includes(user.role));
   const current = nav.find((n) => n.id === page) || nav[0]; // cashier lands on Sales, others on Dashboard
   return (
-    <div className="flex h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-teal-50 text-slate-800">
+    <div className="flex h-[100dvh] overflow-hidden bg-gradient-to-br from-slate-50 via-white to-teal-50 text-slate-800">
       <Sidebar nav={nav} current={current.id} onSelect={setPage} user={user} onSignOut={logout} />
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
-        <header className="z-20 flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:px-6 sm:py-4">
-          <h1 className="text-lg font-semibold text-slate-900">{current.label}</h1>
-          <div className="flex items-center gap-3 md:hidden">
-            <select aria-label="Navigate to page" value={current.id} onChange={(e) => setPage(e.target.value)} className="max-w-[10rem] rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm">{nav.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}</select>
+        <header className="z-20 flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white/90 px-2 py-2 backdrop-blur sm:px-6 sm:py-4">
+          <h1 className="truncate text-base font-semibold text-slate-900 sm:text-lg">{current.label}</h1>
+          <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+            <select aria-label="Navigate to page" value={current.id} onChange={(e) => setPage(e.target.value)} className="max-w-[9rem] rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm">{nav.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}</select>
             <button onClick={logout} aria-label="Sign out" className="cursor-pointer rounded-md border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-600"><LogOut size={16} /></button>
           </div>
           <p className="hidden text-sm text-slate-600 md:block">{user.name} · {user.role}</p>
         </header>
-        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain p-3 sm:p-6">
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain p-2 sm:p-6">
           {/* key forces a fresh fetch whenever you switch pages */}
           {current.id === "dashboard" && <Dashboard key="d" />}
           {current.id === "sales" && <Sales key="s" user={user} />}

@@ -14,7 +14,7 @@ export default function Login() {
     try { await login(username.trim().toLowerCase(), password); } catch (err) { setError(apiError(err)); } finally { setBusy(false); }
   };
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 via-white to-teal-50 p-4">
+    <div className="relative flex min-h-[100dvh] items-center justify-center overflow-y-auto bg-gradient-to-br from-slate-50 via-white to-teal-50 p-3 py-6 sm:p-4">
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-teal-100/60 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-emerald-100/60 blur-3xl" />
       <div className="relative w-full max-w-md">

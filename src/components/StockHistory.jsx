@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Btn, Field, inp, Table, Th, Td } from "./ui";
+import { Card, Btn, Field, inp, Table, Th, Td, PageControls } from "./ui";
 import { Async } from "./feedback";
 import { useAsync } from "../hooks/useAsync";
 import { inventory as api } from "../api";
@@ -13,7 +13,7 @@ export default function StockHistory({ products }) {
   const { product_id, from, to } = filter;
   const moves = useAsync(
     () => api.movements({
-      page, limit: 20,
+      page, limit: 5,
       ...(product_id && { product_id }),
       ...(from && { from }),
       ...(to && { to }),
@@ -53,13 +53,7 @@ export default function StockHistory({ products }) {
               ))}
             </Table>
           )}
-          {meta.last_page > 1 && (
-            <div className="mt-4 flex items-center justify-end gap-3 text-sm">
-              <Btn kind="secondary" disabled={page <= 1 || moves.loading} onClick={() => setPage(page - 1)}>Previous</Btn>
-              <span>Page {meta.page} of {meta.last_page}</span>
-              <Btn kind="secondary" disabled={page >= meta.last_page || moves.loading} onClick={() => setPage(page + 1)}>Next</Btn>
-            </div>
-          )}
+          <PageControls page={page} pages={meta.last_page} onPageChange={setPage} disabled={moves.loading} />
         </>
       )}</Async>
     </Card>

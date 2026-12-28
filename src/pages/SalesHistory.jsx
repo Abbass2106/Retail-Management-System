@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Btn, Badge, inp, Table, Th, Td } from "../components/ui";
+import { Card, Btn, Badge, inp, Table, Th, Td, PageControls } from "../components/ui";
 import { Async, ErrorNote } from "../components/feedback";
 import { useAsync } from "../hooks/useAsync";
 import { sales as api } from "../api";
@@ -19,7 +19,7 @@ export default function SalesHistory() {
   const list = useAsync(
     () => (own
       ? api.mine(50).then((data) => ({ data }))
-      : api.list({ page, limit: 20, ...(search && { search }) })),
+      : api.list({ page, limit: 5, ...(search && { search }) })),
     [own, page, search]
   );
 
@@ -32,9 +32,9 @@ export default function SalesHistory() {
   return (
     <Card title={own ? "My sales" : "All sales"}>
       {!own && (
-        <form onSubmit={submit} className="mb-4 flex max-w-md gap-2">
+        <form onSubmit={submit} className="mb-4 flex w-full max-w-md flex-col gap-2 sm:flex-row">
           <input aria-label="Search sales" placeholder="Search sales" className={inp} value={text} onChange={(e) => setText(e.target.value)} />
-          <Btn>Search</Btn>
+          <Btn className="sm:flex-none">Search</Btn>
         </form>
       )}
       <ErrorNote message={error} />
@@ -42,7 +42,7 @@ export default function SalesHistory() {
         <>
           {data.length === 0 ? <p className="text-sm text-slate-600">No sales found.</p> : (
             <Table head={<><Th>Receipt</Th><Th>Date &amp; time</Th><Th>Cashier</Th><Th>Payment</Th><Th>Status</Th><Th right>Total</Th><Th /></>}>
-              {data.map((s) => (
+              {(own ? data.slice((page - 1) * 5, page * 5) : data).map((s) => (
                 <tr key={s.id}>
                   <Td className="font-medium text-slate-900">{s.receipt_no}</Td>
                   <Td>{fmtTime(s.created_at)}</Td>
@@ -55,13 +55,7 @@ export default function SalesHistory() {
               ))}
             </Table>
           )}
-          {meta && meta.total_pages > 1 && (
-            <div className="mt-4 flex items-center justify-end gap-3 text-sm">
-              <Btn kind="secondary" disabled={page <= 1 || list.loading} onClick={() => setPage(page - 1)}>Previous</Btn>
-              <span>Page {meta.page} of {meta.total_pages}</span>
-              <Btn kind="secondary" disabled={page >= meta.total_pages || list.loading} onClick={() => setPage(page + 1)}>Next</Btn>
-            </div>
-          )}
+          <PageControls page={page} pages={own ? Math.ceil(data.length / 5) : meta?.total_pages || 1} onPageChange={setPage} disabled={list.loading} />
         </>
       )}</Async>
       {receipt && <Receipt sale={receipt} onClose={() => setReceipt(null)} />}

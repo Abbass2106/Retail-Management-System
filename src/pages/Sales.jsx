@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Search, Plus, Minus, Trash2 } from "lucide-react";
-import { Card, Btn, Badge, Field, inp, Table, Th, Td } from "../components/ui";
+import { Card, Btn, Badge, Field, inp, Table, Th, Td, PageControls } from "../components/ui";
 import { Spinner, ErrorNote } from "../components/feedback";
 import { useAsync } from "../hooks/useAsync";
 import { products as productApi, sales as salesApi } from "../api";
@@ -11,10 +11,11 @@ import Receipt from "./Receipt";
 
 export default function Sales() {
   const prod = useAsync(() => productApi.list(), []);
-  const mine = useAsync(() => salesApi.mine(10), []);
+  const mine = useAsync(() => salesApi.mine(50), []);
   const products = prod.data || [];
   const [q, setQ] = useState(""); const [cart, setCart] = useState([]); const [method, setMethod] = useState(""); const [ref, setRef] = useState("");
   const [saleDiscount, setSaleDiscount] = useState(""); const [receipt, setReceipt] = useState(null); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  const [recentPage, setRecentPage] = useState(1);
 
   const list = products.filter((p) => (p.name + p.category).toLowerCase().includes(q.toLowerCase()));
   const stockOf = (id) => products.find((p) => p.id === id)?.qty ?? 0;
@@ -40,7 +41,7 @@ export default function Sales() {
     setBusy(true); setError("");
     try {
       const sale = await salesApi.create(cart.map((i) => ({ ...i, discount: unitDisc(i) })), method, ref, appliedSale);
-      setReceipt(sale); setCart([]); setMethod(""); setRef(""); setSaleDiscount("");
+      setReceipt(sale); setCart([]); setMethod(""); setRef(""); setSaleDiscount(""); setRecentPage(1);
       prod.reload(); mine.reload(); // refresh stock and history from the server
     } catch (e) { setError(apiError(e)); prod.reload(); } finally { setBusy(false); }
   };
@@ -52,17 +53,20 @@ export default function Sales() {
     recentTransactions = <p className="text-sm text-slate-600">No transactions recorded by you yet.</p>;
   } else {
     recentTransactions = (
-      <Table head={<><Th>Receipt</Th><Th>Date &amp; time</Th><Th>Payment</Th><Th>Status</Th><Th right>Total</Th></>}>
-        {mine.data.map((s) => (
-          <tr key={s.id}>
-            <Td className="font-medium text-slate-900">{s.receipt_no}</Td>
-            <Td>{fmtTime(s.created_at)}</Td>
-            <Td>{s.payment_method}</Td>
-            <Td><Badge tone={s.status === "Completed" ? "green" : "red"}>{s.status}</Badge></Td>
-            <Td right className="font-medium">{fmt(s.total)}</Td>
-          </tr>
-        ))}
-      </Table>
+      <>
+        <Table head={<><Th>Receipt</Th><Th>Date &amp; time</Th><Th>Payment</Th><Th>Status</Th><Th right>Total</Th></>}>
+          {mine.data.slice((recentPage - 1) * 5, recentPage * 5).map((s) => (
+            <tr key={s.id}>
+              <Td className="font-medium text-slate-900">{s.receipt_no}</Td>
+              <Td>{fmtTime(s.created_at)}</Td>
+              <Td>{s.payment_method}</Td>
+              <Td><Badge tone={s.status === "Completed" ? "green" : "red"}>{s.status}</Badge></Td>
+              <Td right className="font-medium">{fmt(s.total)}</Td>
+            </tr>
+          ))}
+        </Table>
+        <PageControls page={recentPage} pages={Math.ceil(mine.data.length / 5)} onPageChange={setRecentPage} disabled={mine.loading} />
+      </>
     );
   }
 
@@ -90,7 +94,7 @@ export default function Sales() {
                 <button aria-label={`Remove ${i.name}`} onClick={() => setCart(cart.filter((x) => x.id !== i.id))} className="cursor-pointer justify-self-end p-2 text-slate-500 hover:text-red-600"><Trash2 size={15} /></button>
                 <div className="flex items-center gap-1"><button aria-label={`Decrease ${i.name} quantity`} onClick={() => chg(i.id, -1)} className="cursor-pointer rounded border border-slate-300 p-2 hover:bg-slate-50"><Minus size={13} /></button><span className="w-7 text-center">{i.qty}</span><button aria-label={`Increase ${i.name} quantity`} onClick={() => chg(i.id, 1)} className="cursor-pointer rounded border border-slate-300 p-2 hover:bg-slate-50"><Plus size={13} /></button></div>
                 <span className="text-right font-medium">{fmt(i.qty * (i.price - unitDisc(i)))}</span>
-                <label className="col-span-2 flex items-center justify-between gap-3 text-xs text-slate-700"><span>Discount per item (TSh)</span>
+                <label className="col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs text-slate-700"><span>Discount per item (TSh)</span>
                   <input type="number" min="0" max={i.price} className={inp + " w-32"} value={i.discount} onChange={(e) => setCart((items) => items.map((x) => x.id === i.id ? { ...x, discount: e.target.value } : x))} /></label>
               </li>))}</ul>)}
           <div className="mt-4 space-y-2 border-t border-slate-200 pt-4 text-sm">

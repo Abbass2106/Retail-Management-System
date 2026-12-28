@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Btn, Field, inp, Table, Th, Td, Badge, Modal } from "../components/ui";
+import { Card, Btn, Field, inp, Table, Th, Td, Badge, Modal, PageControls } from "../components/ui";
 import { Async, ErrorNote } from "../components/feedback";
 import { useAsync } from "../hooks/useAsync";
 import { users as api } from "../api";
@@ -15,7 +15,7 @@ export default function Users({ me }) {
   const [page, setPage] = useState(1);
   const { search, role, active } = filter;
   const list = useAsync(
-    () => api.list({ page, limit: 20, active, ...(search && { search }), ...(role && { role }) }),
+    () => api.list({ page, limit: 5, active, ...(search && { search }), ...(role && { role }) }),
     [page, search, role, active]
   );
 
@@ -78,8 +78,8 @@ export default function Users({ me }) {
                   <tr key={u.id}>
                     <Td className="font-medium text-slate-900">{u.name}</Td>
                     <Td>{u.username}</Td>
-                    <Td>
-                      <select aria-label={`Role for ${u.name}`} className={inp + " max-w-[10rem]"} value={u.role} onChange={(e) => patch(u.id, { role: e.target.value })}>
+                    <Td className="min-w-[10rem]">
+                      <select aria-label={`Role for ${u.name}`} className={inp + " w-40 min-w-[10rem] max-w-none"} value={u.role} onChange={(e) => patch(u.id, { role: e.target.value })}>
                         {ROLES.map((r) => <option key={r}>{r}</option>)}
                       </select>
                     </Td>
@@ -93,13 +93,7 @@ export default function Users({ me }) {
                 ))}
               </Table>
             )}
-            {(meta.last_page > 1 || page > 1) && (
-              <div className="mt-4 flex items-center justify-end gap-3 text-sm">
-                <Btn kind="secondary" disabled={page <= 1 || list.loading} onClick={() => setPage(page - 1)}>Previous</Btn>
-                <span>Page {meta.page} of {meta.last_page}</span>
-                <Btn kind="secondary" disabled={page >= meta.last_page || list.loading} onClick={() => setPage(page + 1)}>Next</Btn>
-              </div>
-            )}
+            <PageControls page={page} pages={meta.last_page} onPageChange={setPage} disabled={list.loading} />
           </>
         )}</Async>
       </Card>

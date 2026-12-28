@@ -22,7 +22,7 @@ export const products = {
 export const inventory = {
   list: () => http.get("/inventory", { params: { limit: 100 } }).then((r) => r.data.data),
   lowStock: () => http.get("/inventory/low-stock").then((r) => r.data.data),
-  movements: (limit = 12) => http.get("/inventory/movements", { params: { limit } }).then((r) => r.data.data),
+  movements: (params) => http.get("/inventory/movements", { params }).then(d),
   receive: (f) => http.post("/inventory/receive", { product_id: f.id, quantity: num(f.qty), supplier_name: f.supplier, ...(f.unitCost ? { unit_cost: num(f.unitCost) } : {}) }).then(d),
   adjust: (f) => http.post("/inventory/adjust", { product_id: f.id, quantity_change: num(f.qty), reason: f.reason }).then(d),
 };
@@ -50,7 +50,7 @@ export const reports = {
 };
 
 export const users = {
-  list: () => http.get("/users", { params: { limit: 100 } }).then((r) => r.data.data),
+  list: (params) => http.get("/users", { params }).then(d),
   create: (f) => http.post("/users", f).then(d),
   update: (id, patch) => http.patch(`/users/${id}`, patch).then(d),
 };

@@ -28,6 +28,7 @@ export default function Login() {
           <Field label="Password"><input required type="password" className={inp} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></Field>
           <ErrorNote message={error} />
           <Btn className="w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Btn>
+          <p>mama</p>
         </form>
       </div>
     </div>

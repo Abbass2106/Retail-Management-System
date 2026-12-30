@@ -107,7 +107,6 @@ export default function Sales() {
           <div className="grid grid-cols-2 gap-2">{PAY.map((m) => (
             <button key={m} aria-pressed={method === m} onClick={() => setMethod(m)} className={`cursor-pointer rounded-md border px-3 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-teal-500 ${method === m ? "border-teal-700 bg-teal-50 font-medium text-teal-900" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}>{m}</button>))}</div>
           {method && method !== "Cash" && <div className="mt-3"><Field label="Transaction reference (optional)"><input className={inp} value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Code from the customer's confirmation message" /></Field></div>}
-          <p className="mt-3 rounded-md bg-amber-50 p-3 text-xs text-amber-900">Selecting a payment method only records it. Confirm the money was received before completing the sale.</p>
           <div className="mt-3"><ErrorNote message={error} /></div>
           <Btn className="mt-4 w-full" disabled={!cart.length || !method || busy} onClick={complete}>{busy ? "Saving sale…" : "Complete sale"}</Btn>
         </Card>
